@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Test Church · Serve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background: #f3f4f6;
+    color: #1f2a37;
+  }
+  .app { display: flex; min-height: 100vh; }
+  .rail {
+    width: 72px;
+    background: #fff;
+    border-right: 1px solid #e6e8ec;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 0;
+    gap: 18px;
+    flex-shrink: 0;
+  }
+  .mark {
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+  }
+  .mark span {
+    width: 18px; height: 18px;
+    border: 2px solid #1f2a37;
+    border-radius: 3px;
+    position: relative;
+  }
+  .mark span:before, .mark span:after {
+    content: "";
+    position: absolute;
+    background: #1f2a37;
+    width: 2px;
+  }
+  .mark span:before { left: 4px; top: 3px; bottom: 3px; }
+  .mark span:after { right: 4px; top: 3px; bottom: 3px; }
+  .dot {
+    width: 22px; height: 22px; border-radius: 6px;
+  }
+  .stage { flex: 1; padding: 28px 36px 40px; }
+  .sheet {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(16,24,40,.04);
+    overflow: hidden;
+  }
+  .cover {
+    height: 168px;
+    background:
+      radial-gradient(circle at 20% 40%, rgba(255,255,255,.08) 0 18px, transparent 19px),
+      radial-gradient(circle at 70% 30%, rgba(255,255,255,.07) 0 22px, transparent 23px),
+      linear-gradient(180deg, #6d7c98 0%, #5c6b86 100%);
+  }
+  .head { display: flex; gap: 22px; padding: 0 28px 22px; position: relative; }
+  .avatar {
+    width: 132px; height: 132px; margin-top: -66px;
+    background: #f4f5f7; border-radius: 18px;
+    border: 6px solid #fff;
+    display: grid; place-items: center;
+    box-shadow: 0 1px 2px rgba(16,24,40,.06);
+    flex-shrink: 0;
+  }
+  .people { width: 54px; height: 40px; position: relative; }
+  .people i, .people b {
+    position: absolute; border-radius: 50%; background: #d5d8de; display: block;
+  }
+  .people i { width: 22px; height: 22px; left: 16px; top: 0; }
+  .people b { width: 16px; height: 16px; left: 4px; top: 6px; background: #c5cad3; }
+  .people:after {
+    content: "";
+    position: absolute; left: 8px; right: 2px; bottom: 0; height: 16px;
+    background: #d5d8de; border-radius: 10px 10px 4px 4px;
+  }
+  .id { padding-top: 16px; flex: 1; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; display: flex; align-items: center; gap: 10px; }
+  .badge {
+    font-size: 13px; font-weight: 500; color: #667085;
+    background: #f2f4f7; border-radius: 999px; padding: 2px 8px;
+  }
+  .meta { margin: 6px 0 0; color: #667085; font-size: 14px; }
+  .org { margin-top: 14px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #344054; }
+  .org img, .face {
+    width: 22px; height: 22px; border-radius: 50%; background: #344054;
+  }
+  .actions { margin-left: auto; padding-top: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .pill {
+    border: 1px solid #e4e7ec; background: #fff; border-radius: 999px;
+    padding: 6px 12px; font-size: 13px; color: #344054;
+  }
+  .row { display: flex; gap: 8px; }
+  .btn {
+    background: #f5a524; color: #fff; border: 0; border-radius: 10px;
+    padding: 10px 16px; font-weight: 600; font-size: 14px;
+  }
+  .bell {
+    width: 40px; height: 40px; border-radius: 10px; border: 1px solid #e4e7ec; background: #fff;
+  }
+  .tabs {
+    display: flex; gap: 22px; align-items: center;
+    padding: 18px 8px 0;
+    font-size: 15px; color: #344054;
+  }
+  .tabs a { color: inherit; text-decoration: none; padding-bottom: 12px; }
+  .tabs a.on {
+    color: #1f2a37; font-weight: 600;
+    border-bottom: 3px solid #f5a524;
+  }
+  .tabs .dim { color: #98a2b3; }
+  .body { padding: 22px 0 0; }
+  .sub {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .chip {
+    border: 1px solid #e4e7ec; background: #fff; border-radius: 999px;
+    padding: 7px 12px; font-size: 13px; color: #344054;
+  }
+  .chip.on { background: #1f2a37; color: #fff; border-color: #1f2a37; }
+  .planhead { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+  .planhead h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .planhead p { margin: 4px 0 0; color: #667085; font-size: 14px; }
+  .warn {
+    background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;
+    border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px;
+  }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e4e7ec; border-radius: 14px; overflow: hidden; }
+  th { text-align: left; font-size: 12px; color: #667085; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 12px 16px; background: #fafafa; }
+  td { padding: 14px 16px; border-top: 1px solid #f2f4f7; font-size: 14px; }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 600; }
+  .st { border-radius: 999px; padding: 3px 8px; font-size: 12px; font-weight: 600; }
+  .pending { background: #fff7ed; color: #c2410c; }
+  .accepted { background: #ecfdf3; color: #027a48; }
+  .open { background: #f2f4f7; color: #667085; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="mark"><span></span></div>
+      <div class="dot" style="background:#e11d48"></div>
+      <div class="dot" style="background:#64748b"></div>
+      <div class="dot" style="background:#f59e0b"></div>
+      <div class="dot" style="background:#f59e0b"></div>
+      <div class="dot" style="background:#334155"></div>
+      <div class="dot" style="background:#334155"></div>
+      <div class="dot" style="background:#22c55e"></div>
+      <div class="dot" style="background:#ef4444"></div>
+      <div class="dot" style="background:#3b82f6"></div>
+      <div class="dot" style="background:#64748b"></div>
+      <div class="dot" style="background:#22c55e"></div>
+      <div class="dot" style="background:#334155"></div>
+    </aside>
+    <main class="stage">
+      <section class="sheet">
+        <div class="cover"></div>
+        <div class="head">
+          <div class="avatar"><div class="people"><i></i><b></b></div></div>
+          <div class="id">
+            <h1>Test Church <span class="badge">Public</span></h1>
+            <p class="meta">Public · Active Just now</p>
+            <div class="org">Organizer: <span class="face"></span></div>
+          </div>
+          <div class="actions">
+            <span class="pill">✓ Organizer</span>
+            <div class="row">
+              <button class="btn">Create Research Group</button>
+              <button class="bell"></button>
+            </div>
+            <button class="btn">Create Membership</button>
+          </div>
+        </div>
+      </section>
+
+      <nav class="tabs">
+        <a>Overview</a>
+        <a>Events</a>
+        <a>Members</a>
+        <a>Activity</a>
+        <a>Discussions</a>
+        <a>Media</a>
+        <a class="on">Serve</a>
+        <a>Task/Work <span class="dim">▾</span></a>
+        <a>Manage <span class="dim">▾</span></a>
+        <a>Subgroups <span class="dim">▾</span></a>
+      </nav>
+
+      <div class="body">
+        <div class="sub">
+          <span class="chip on">Plan</span>
+          <span class="chip">My shifts</span>
+          <span class="chip">Requests</span>
+          <span class="chip">Blockouts</span>
+          <span class="chip">Positions</span>
+          <span class="chip">Hours</span>
+        </div>
+        <div class="planhead">
+          <div>
+            <h2>Sunday, December 13 · 9:00 AM</h2>
+            <p>This group’s serving plan. Members are the people already in Test Church.</p>
+          </div>
+          <button class="btn">Publish plan</button>
+        </div>
+        <div class="warn">Ann Lewis is blocked out December 13. You can still assign her. The reason is saved.</div>
+        <table>
+          <thead>
+            <tr><th>Position</th><th>Person</th><th>Hours</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vocal</td>
+              <td><div class="who"><span class="av" style="background:#c2410c">AL</span> Ann Lewis</div></td>
+              <td>75 min</td>
+              <td><span class="st pending">Pending</span></td>
+            </tr>
+            <tr>
+              <td>Keys</td>
+              <td><div class="who"><span class="av" style="background:#1f2a37">MH</span> Marcus Hale</div></td>
+              <td>75 min</td>
+              <td><span class="st accepted">Accepted</span></td>
+            </tr>
+            <tr>
+              <td>Greeter</td>
+              <td><div class="who"><span class="av" style="background:#e4e7ec;color:#667085">—</span> Open slot</div></td>
+              <td>45 min</td>
+              <td><span class="st open">Open</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
